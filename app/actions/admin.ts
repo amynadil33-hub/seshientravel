@@ -399,15 +399,22 @@ export async function signIn(_prev: ActionState, form: FormData): Promise<Action
   const password = typeof form.get('password') === 'string' ? (form.get('password') as string) : ''
   if (!email || !password) return { error: 'Enter your email and password.' }
   const supabase = await createClient()
-  const { error } = await supabase.auth.signInWithPassword({ email, password })
+  const { data: authData, error } = await supabase.auth.signInWithPassword({ email, password })
   if (error) {
     console.error('[admin] sign-in failed:', error.code ?? error.message)
     if (error.status === 429) return { error: 'Too many attempts. Wait a few minutes and try again.' }
     if (error.code === 'email_not_confirmed') return { error: 'Confirm your email address before signing in.' }
     return { error: 'Invalid email or password.' }
   }
-  const session = await getAdminSession()
-  if (!session) {
+  // Check the allow-list with the client that just signed in. Creating another
+  // server client here can race the response cookie write and appear anonymous
+  // until the next request, incorrectly rejecting a valid admin.
+  const { data: admin } = await supabase
+    .from('admins')
+    .select('user_id')
+    .eq('user_id', authData.user.id)
+    .maybeSingle()
+  if (!admin) {
     await supabase.auth.signOut()
     return { error: 'This account does not have admin access.' }
   }
