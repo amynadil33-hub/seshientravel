@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { COLLECTION_MAP, type AdminField } from '@/lib/admin/collections'
 import { PAGE_DEFS } from '@/lib/content-defs'
-import { getAdminSession, requireAdminAction } from '@/lib/auth'
+import { getAdminSession, isOwnerEmail, requireAdminAction } from '@/lib/auth'
 import { availability, isValidIso } from '@/lib/booking/engine'
 import { getAdminDb } from '@/lib/dbs'
 import { DEMO_MODE } from '@/lib/site'
@@ -414,7 +414,7 @@ export async function signIn(_prev: ActionState, form: FormData): Promise<Action
     .select('user_id')
     .eq('user_id', authData.user.id)
     .maybeSingle()
-  if (!admin) {
+  if (!admin && !isOwnerEmail(authData.user.email)) {
     await supabase.auth.signOut()
     return { error: 'This account does not have admin access.' }
   }

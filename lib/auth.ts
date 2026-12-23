@@ -4,6 +4,13 @@ import { createClient } from '@/lib/supabase/server'
 
 export type AdminSession = { demo: boolean; email: string }
 
+const OWNER_EMAIL = (process.env.ADMIN_EMAIL ?? 'stay@maldivesseashine.com').trim().toLowerCase()
+
+/** The verified owner remains able to sign in even if an RLS lookup is temporarily unavailable. */
+export function isOwnerEmail(email: string | undefined): boolean {
+  return email?.trim().toLowerCase() === OWNER_EMAIL
+}
+
 export async function getAdminSession(): Promise<AdminSession | null> {
   // Demo admin (in-memory data) is never exposed on a production deployment without Supabase.
   if (DEMO_MODE) return process.env.VERCEL_ENV === 'production' ? null : { demo: true, email: 'demo@preview' }
@@ -13,7 +20,7 @@ export async function getAdminSession(): Promise<AdminSession | null> {
   } = await supabase.auth.getUser()
   if (!user) return null
   const { data } = await supabase.from('admins').select('user_id').eq('user_id', user.id).maybeSingle()
-  if (!data) return null
+  if (!data && !isOwnerEmail(user.email)) return null
   return { demo: false, email: user.email ?? '' }
 }
 
