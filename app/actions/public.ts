@@ -6,6 +6,7 @@ import { z } from 'zod'
 import { getServiceDb } from '@/lib/dbs'
 import { computeQuote } from '@/lib/booking/load'
 import { generateReference } from '@/lib/booking/engine'
+import { sendBookingNotification, sendEnquiryNotification } from '@/lib/email'
 import type { Booking, EnquiryKind } from '@/lib/types'
 
 export type FormState = {
@@ -110,6 +111,26 @@ export async function submitBookingRequest(_prev: FormState, formData: FormData)
       cancellation_reason: null,
       decided_at: null,
     })
+    try {
+      await sendBookingNotification({
+        reference,
+        guestName: d.guest_name,
+        email: d.email.toLowerCase(),
+        phone: d.phone,
+        country: d.country || null,
+        guesthouseName: result.ctx.guesthouse.name,
+        roomName: result.ctx.room.name,
+        checkIn: d.checkIn,
+        checkOut: d.checkOut,
+        adults: d.adults,
+        children: d.children,
+        rooms: d.rooms,
+        arrivalNotes: d.arrival_notes || null,
+        breakdown: result.breakdown,
+      })
+    } catch (error) {
+      console.error('[Sea Shine] Zoho booking notification failed:', (error as Error).message)
+    }
   } catch (error) {
     console.error('[Sea Shine] Booking insert failed:', (error as Error).message)
     return { ok: false, message: 'We could not save your request. Please try again or contact us directly.' }
@@ -163,6 +184,20 @@ export async function submitEnquiry(_prev: FormState, formData: FormData): Promi
       message: d.message,
       status: 'new',
     })
+    try {
+      await sendEnquiryNotification({
+        kind: d.kind as EnquiryKind,
+        subjectTitle: d.subject_title || null,
+        name: d.name,
+        email: d.email.toLowerCase(),
+        phone: d.phone || null,
+        preferredDate: d.preferred_date || null,
+        partySize: d.party_size ?? null,
+        message: d.message,
+      })
+    } catch (error) {
+      console.error('[Sea Shine] Zoho enquiry notification failed:', (error as Error).message)
+    }
   } catch (error) {
     console.error('[Sea Shine] Enquiry insert failed:', (error as Error).message)
     return { ok: false, message: 'We could not send your enquiry. Please try again or contact us directly.' }
