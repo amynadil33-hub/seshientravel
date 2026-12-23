@@ -8,8 +8,8 @@ import { DEMO_MODE } from '@/lib/site'
 
 export const metadata: Metadata = { title: 'Admin sign in', robots: { index: false, follow: false } }
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  const [{ error }, session] = await Promise.all([searchParams, getAdminSession()])
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string; password?: string }> }) {
+  const [{ error, password }, session] = await Promise.all([searchParams, getAdminSession()])
   if (session) redirect('/admin')
   const productionWithoutDb = DEMO_MODE && process.env.VERCEL_ENV === 'production'
 
@@ -20,6 +20,11 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <p className="font-serif text-xl font-semibold">Sea Shine Admin</p>
           <p className="text-sm text-muted-foreground">Manage bookings, enquiries and website content.</p>
         </div>
+        {password === 'updated' && (
+          <p role="status" className="text-sm text-emerald-700">
+            Password saved. You can now sign in.
+          </p>
+        )}
         {productionWithoutDb ? (
           <p className="text-sm leading-relaxed text-destructive">
             The admin portal is disabled until the database is connected for this deployment.

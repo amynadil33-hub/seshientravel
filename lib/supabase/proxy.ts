@@ -27,7 +27,8 @@ export async function updateSession(request: NextRequest) {
   } = await supabase.auth.getUser()
 
   const path = request.nextUrl.pathname
-  if (path.startsWith('/admin') && !path.startsWith('/admin/login') && !user) {
+  const isPublicAdminPath = path.startsWith('/admin/login') || path.startsWith('/admin/set-password')
+  if (path.startsWith('/admin') && !isPublicAdminPath && !user) {
     const loginUrl = request.nextUrl.clone()
     loginUrl.pathname = '/admin/login'
     loginUrl.searchParams.set('next', path)
