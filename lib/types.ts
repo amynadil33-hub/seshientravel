@@ -168,6 +168,7 @@ export type SurfBreak = {
 export type Activity = {
   id: string
   slug: string
+  category: 'water_sports' | 'excursions'
   title: string
   summary: string
   description: string

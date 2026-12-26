@@ -2,6 +2,7 @@ import { cache } from 'react'
 import type { Db } from '@/lib/db'
 import { getPublicDb } from '@/lib/dbs'
 import { PAGE_DEF_MAP } from '@/lib/content-defs'
+import { LEAFLET_ACTIVITIES } from '@/lib/demo-data'
 import type {
   Activity,
   ContentBlock,
@@ -105,11 +106,23 @@ export const getSurfPackage = cache(async (slug: string) =>
 
 export const listSurfBreaks = cache(async () => safe(() => getPublicDb().list<SurfBreak>('surf_breaks', published), []))
 
-export const listActivities = cache(async () => safe(() => getPublicDb().list<Activity>('activities', published), []))
+export const listActivities = cache(async () => {
+  const stored = await safe(() => getPublicDb().list<Activity>('activities', published), [])
+  const bySlug = new Map(LEAFLET_ACTIVITIES.map((activity) => [activity.slug, activity as Activity]))
 
-export const getActivity = cache(async (slug: string) =>
-  safe(() => getPublicDb().findOne<Activity>('activities', { slug, ...published }), null),
-)
+  // A verified admin record replaces its catalog fallback. Older demo rows do not.
+  for (const activity of stored) {
+    if (!activity.is_demo) bySlug.set(activity.slug, activity)
+  }
+
+  return [...bySlug.values()].sort((a, b) => a.sort - b.sort)
+})
+
+export const getActivity = cache(async (slug: string) => {
+  const stored = await safe(() => getPublicDb().findOne<Activity>('activities', { slug, ...published }), null)
+  const fallback = LEAFLET_ACTIVITIES.find((activity) => activity.slug === slug) as Activity | undefined
+  return stored && (!stored.is_demo || !fallback) ? stored : (fallback ?? stored)
+})
 
 export const listMenu = cache(async () => safe(() => getPublicDb().list<MenuItem>('menu_items', published), []))
 

@@ -219,6 +219,7 @@ export const COLLECTIONS: Collection[] = [
     description: 'Surf packages are enquiry-based. Guests send a request and you reply with a tailored quote.',
     titleKey: 'title',
     columns: [
+      { key: 'category', label: 'Category' },
       { key: 'duration_label', label: 'Duration' },
       { key: 'price_from', label: 'From' },
       { key: 'status', label: 'Status' },
@@ -273,13 +274,24 @@ export const COLLECTIONS: Collection[] = [
     description: 'Excursions guests can enquire about.',
     titleKey: 'title',
     columns: [
+      { key: 'category', label: 'Category' },
       { key: 'duration_label', label: 'Duration' },
       { key: 'price_from', label: 'From' },
       { key: 'status', label: 'Status' },
     ],
     galleryPrefix: 'activity',
-    defaults: { status: 'draft', sort: 0, inclusions: [], is_demo: false },
+    defaults: { category: 'excursions', status: 'draft', sort: 0, inclusions: [], is_demo: false },
     fields: [
+      {
+        key: 'category',
+        label: 'Category',
+        type: 'select',
+        required: true,
+        options: [
+          { value: 'water_sports', label: 'Water sports' },
+          { value: 'excursions', label: 'Excursions' },
+        ],
+      },
       { key: 'title', label: 'Title', type: 'text', required: true },
       { key: 'slug', label: 'URL slug', type: 'slug', required: true },
       { key: 'summary', label: 'Short summary', type: 'textarea', wide: true },

@@ -158,6 +158,7 @@ create table if not exists public.surf_breaks (
 create table if not exists public.activities (
   id uuid primary key default gen_random_uuid(),
   slug text not null unique check (slug ~ '^[a-z0-9-]+$'),
+  category text not null default 'excursions' check (category in ('water_sports', 'excursions')),
   title text not null,
   summary text not null default '',
   description text not null default '',

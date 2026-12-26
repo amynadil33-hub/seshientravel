@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { Anchor, Plane, Waves } from 'lucide-react'
+import { Anchor, ArrowDown, Plane, Waves } from 'lucide-react'
+import { FerrySchedule } from '@/components/site/ferry-schedule'
 import { PageHero } from '@/components/site/page-hero'
 import { Photo } from '@/components/site/photo'
 import { RichText } from '@/components/site/rich-text'
@@ -10,7 +11,7 @@ import { getContent, getMediaMap, toImage } from '@/lib/queries'
 
 export const metadata: Metadata = {
   title: 'Our fleet',
-  description: 'Speedboat transfers, surf departures and island excursions arranged from Huraa across North Malé Atoll.',
+  description: 'See departure times for the Huraa Shuttle and Huraa Direct Ferry, plus speedboat transfers and island excursions.',
 }
 
 const services = [
@@ -42,10 +43,15 @@ export default async function FleetPage() {
   return (
     <>
       <PageHero eyebrow="Fleet" title={text.hero_title} subtitle={text.hero_subtitle} image={images.hero_image} compact>
-        <Link href="/contact" className={cta('primary', 'lg')}>
-          Ask about a transfer
-        </Link>
+        <div className="flex flex-wrap gap-3">
+          <a href="#ferry-schedule" className={cta('primary', 'lg')}>
+            Ferry schedule <ArrowDown aria-hidden="true" />
+          </a>
+          <Link href="/contact" className={cta('light', 'lg')}>Ask about a transfer</Link>
+        </div>
       </PageHero>
+
+      <FerrySchedule />
 
       <section className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-16 md:grid-cols-2 md:gap-16 md:py-24">
         <Photo image={images.intro_image} className="aspect-[4/3] rounded-3xl" />
